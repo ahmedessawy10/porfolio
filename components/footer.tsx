@@ -72,6 +72,9 @@ export function Footer() {
           <p className="text-sm text-muted-foreground flex items-center justify-center gap-1">
             © {currentYear} Ahmed Mostafa.
           </p>
+          <p className="text-xs text-muted-foreground/60 mt-2">
+            This site collects basic, anonymous visit analytics.
+          </p>
         </motion.div>
       </div>
     </footer>

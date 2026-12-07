@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { PageLoader } from "@/components/page-loader";
+import { VisitTracker } from "@/components/visit-tracker";
 import { SITE, SITE_URL } from "@/lib/site";
 
 const inter = Inter({
@@ -93,6 +94,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <PageLoader />
+        <VisitTracker />
         {children}
       </body>
     </html>
