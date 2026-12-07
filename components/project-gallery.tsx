@@ -82,15 +82,17 @@ function Lightbox({
         <Image
           src={images[current].src}
           alt={images[current].caption}
-          width={780}
-          height={1688}
-          sizes="(max-width: 768px) 90vw, 600px"
+          width={images[current].orientation === "landscape" ? 1440 : 780}
+          height={images[current].orientation === "landscape" ? 900 : 1688}
+          sizes={images[current].orientation === "landscape" ? "85vw" : "(max-width: 768px) 90vw, 600px"}
           unoptimized={images[current].src.endsWith(".svg")}
           priority
           className={`rounded-2xl object-contain shadow-2xl ${
             images[current].src.endsWith(".svg")
               ? "max-h-[60vh] max-w-[60vh] w-auto"
-              : "max-h-[78vh] max-w-sm w-auto"
+              : images[current].orientation === "landscape"
+                ? "max-h-[78vh] max-w-[85vw] w-auto"
+                : "max-h-[78vh] max-w-sm w-auto"
           }`}
         />
         <p className="text-white/70 text-sm font-medium">{images[current].caption}</p>
@@ -135,6 +137,11 @@ function Lightbox({
 const CARD_W   = 180;   // px — portrait card width
 const CARD_GAP = 16;    // px — gap between cards
 const SPEED    = 2;     // px per frame  (~120 px/s at 60 fps)
+const CARD_H   = Math.round(CARD_W * (852 / 393)); // portrait frame height
+const LANDSCAPE_W = Math.round(CARD_H * (1440 / 900)); // desktop screenshot width at same height
+
+const cardWidth = (img: GalleryImage) =>
+  img.orientation === "landscape" ? LANDSCAPE_W : CARD_W;
 
 export function ProjectGallery({ images }: { images: GalleryImage[] }) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -144,7 +151,7 @@ export function ProjectGallery({ images }: { images: GalleryImage[] }) {
   const posRef     = useRef(0);       // current scroll position (px)
 
   /* total width of ONE set of slides */
-  const setWidth = images.length * (CARD_W + CARD_GAP);
+  const setWidth = images.reduce((sum, img) => sum + cardWidth(img) + CARD_GAP, 0);
 
   /* ── auto-scroll loop ── */
   useEffect(() => {
@@ -216,21 +223,21 @@ export function ProjectGallery({ images }: { images: GalleryImage[] }) {
                 key={i}
                 onClick={() => setLightboxIndex(realIdx)}
                 className="flex-none flex flex-col items-center gap-2.5 cursor-zoom-in group/card"
-                style={{ width: CARD_W }}
+                style={{ width: cardWidth(img) }}
                 tabIndex={i < images.length ? 0 : -1}
                 aria-hidden={i >= images.length}
               >
                 {/* frame — portrait ratio for phone screens, square SVGs fit via contain */}
                 <div
                   className="relative w-full overflow-hidden rounded-2xl border border-border bg-muted/30 shadow-md group-hover/card:shadow-[0_8px_30px_rgba(0,212,255,0.25)] group-hover/card:border-primary/40 transition-all duration-300 flex items-center justify-center"
-                  style={{ height: Math.round(CARD_W * (852 / 393)) }}
+                  style={{ height: CARD_H }}
                 >
                   <Image
                     src={img.src}
                     alt={img.caption}
-                    width={360}
+                    width={img.orientation === "landscape" ? LANDSCAPE_W * 2 : 360}
                     height={780}
-                    sizes="180px"
+                    sizes={`${cardWidth(img)}px`}
                     loading="lazy"
                     unoptimized={img.src.endsWith(".svg")}
                     className={`w-full h-full transition-transform duration-500 group-hover/card:scale-105 ${

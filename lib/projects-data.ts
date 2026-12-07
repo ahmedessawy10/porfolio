@@ -16,6 +16,14 @@ export interface Challenge {
 export interface GalleryImage {
   src: string;   // e.g. "/projects/mytip/1.png"
   caption: string;
+  // "landscape" for desktop/website screenshots; defaults to portrait (phone screens)
+  orientation?: "portrait" | "landscape";
+}
+
+export interface ProjectLink {
+  type: "website" | "play-store" | "app-store";
+  url: string;
+  label: string;
 }
 
 export interface ProjectDetail {
@@ -32,6 +40,8 @@ export interface ProjectDetail {
   image?: string;
   // Gallery images — place at public/projects/{slug}/1.png, 2.png, ...
   gallery?: GalleryImage[];
+  // Live links (website, Play Store, App Store)
+  links?: ProjectLink[];
   techGroups: TechGroup[];
   modules: FeatureModule[];
   highlights: { title: string; description: string }[];
@@ -41,6 +51,108 @@ export interface ProjectDetail {
 
 export const projects: ProjectDetail[] = [
   {
+    slug: "outlet-plus",
+    title: "Outlet Plus",
+    company: "Apps Square",
+    year: "2025 – Present",
+    role: "Backend Developer",
+    category: "backend",
+    status: "Production",
+    image: "/projects/outlet/logo.png",
+    links: [
+      { type: "website", label: "Website", url: "https://outletplus.sa/" },
+      {
+        type: "play-store",
+        label: "Google Play",
+        url: "https://play.google.com/store/apps/details?id=com.dawaa.outlets&hl=en",
+      },
+    ],
+    gallery: [
+      { src: "/projects/outlet/1.png", caption: "Website — Home", orientation: "landscape" },
+      { src: "/projects/outlet/2.png", caption: "Website — Products & Filters", orientation: "landscape" },
+      { src: "/projects/outlet/3.png", caption: "Website — Product Details", orientation: "landscape" },
+      { src: "/projects/outlet/4.png", caption: "Website — Offers", orientation: "landscape" },
+      { src: "/projects/outlet/5.png", caption: "App — Splash" },
+      { src: "/projects/outlet/6.png", caption: "App — Onboarding" },
+      { src: "/projects/outlet/7.png", caption: "App — Home" },
+      { src: "/projects/outlet/8.png", caption: "App — Categories & Brands" },
+      { src: "/projects/outlet/9.png", caption: "App — Order Confirmation" },
+    ],
+    summary:
+      "Online pharmacy platform in Saudi Arabia — web store and mobile app backed by a Laravel 13 API with ERP sync, Meilisearch, multi-gateway payments, and delivery management.",
+    about:
+      "Outlet Plus (Dawaa Al-Salamah) is a production e-pharmacy for the Saudi market, serving a bilingual (Arabic / English) website and Android app from one Laravel API. The ASCON ERP is the source of truth for products, branch stock, offers, and orders, so the backend keeps the catalog in continuous sync and pushes every order back to it. I am one of the main backend developers (900+ commits): I built the HyperPay integration with webhooks and payment reconciliation and added Paymob as a second gateway, moved product search to Meilisearch, built the push-notification engine (audience targeting, abandoned-cart and inactive-user reminders), added GA4 order tracking, SEO for products and categories, sales and stock reports, and prepared the system to run on several servers behind a load balancer with Cloudflare R2 storage. Beyond the customer apps, the same API powers the admin panel, a call-center panel, a delivery-admin panel, and a driver app.",
+    techGroups: [
+      {
+        category: "Backend",
+        items: ["Laravel 13", "PHP 8.4", "REST API", "MySQL", "Eloquent ORM"],
+      },
+      {
+        category: "Search & Performance",
+        items: ["Meilisearch", "Laravel Scout", "Redis", "Failover Cache Store", "Queue Jobs"],
+      },
+      {
+        category: "Payments & Integrations",
+        items: ["HyperPay (Credit, MADA, Apple Pay)", "Paymob", "ASCON ERP", "SAMSA Shipping", "Google Distance Matrix", "Google Analytics 4"],
+      },
+      {
+        category: "Notifications & Real-time",
+        items: ["Firebase Cloud Messaging", "Pusher", "Events & Listeners"],
+      },
+      {
+        category: "Data & Media",
+        items: ["Spatie Media Library", "Spatie Query Builder", "Spatie Fractal", "Spatie Activity Log", "Laravel Excel", "Astrotomic Translatable"],
+      },
+      {
+        category: "Infrastructure & Monitoring",
+        items: ["Laravel Sanctum", "Cloudflare R2 / S3", "Load Balancer Ready", "Sentry", "Laravel Telescope", "PHPUnit"],
+      },
+    ],
+    modules: [
+      { name: "Product Catalog", features: ["Categories, sub-categories & brands", "Per-branch stock quantities", "Bulk image upload by ERP code", "Automatic WebP conversion", "Excel import / export"] },
+      { name: "Search", features: ["Meilisearch full-text search", "Arabic-aware typo tolerance", "Brand / category facets", "Sort by best sellers and price after discount"] },
+      { name: "Offers & Coupons", features: ["Direct discount offers", "Buy X Get Y free", "Discount + free items", "Coupons (fixed / percentage)", "Automatic offer expiry"] },
+      { name: "Cart & Checkout", features: ["Cart with batched quantity updates", "Home delivery or branch pickup", "Delivery slots with booking cutoff", "Shipping, cash-on-delivery fees and VAT"] },
+      { name: "Payments", features: ["HyperPay (Credit, MADA, Apple Pay)", "Paymob as second gateway", "Payment webhooks", "Scheduled payment reconciliation"] },
+      { name: "Orders & Prescriptions", features: ["Order lifecycle with activity log", "Prescription photo orders priced by admin", "Auto-cancel of stale and draft orders", "ERP order push with automatic resend"] },
+      { name: "Delivery", features: ["Driver app API", "Delivery admin panel", "Driver balance history", "Distance calculation via Google Distance Matrix", "SAMSA remote shipping"] },
+      { name: "Notifications", features: ["Push notifications via FCM", "Audience-targeted campaigns sent in queued chunks", "Abandoned-cart reminders", "Inactive-customer reminders", "New-offer announcements"] },
+      { name: "Admin & Call Center", features: ["Dashboard statistics", "Sales, coupon, customer and stock reports", "Call-center order and customer management", "Banners, sliders and popup ads", "Product and category SEO"] },
+    ],
+    highlights: [
+      { title: "ERP as Source of Truth", description: "Products, branch quantities, offers, and branches sync from the ASCON ERP through queued jobs and API-key endpoints, and every order is pushed back to the ERP — with a scheduled resync for any order that failed to send." },
+      { title: "Two Payment Gateways", description: "HyperPay (Credit, MADA, Apple Pay) and Paymob sit behind a shared gateway interface and resolver, with webhook handling, HMAC verification, and a reconciliation command that settles payments whose callbacks never arrived." },
+      { title: "Meilisearch Product Search", description: "Moved catalog search to Meilisearch via Laravel Scout, tuned typo tolerance for short Arabic words, ranked products that match every searched word first, and served facets from a cached list." },
+      { title: "Engagement Notification Engine", description: "Push campaigns with audience filters are split into queued chunks for FCM, plus automatic abandoned-cart and inactive-customer reminders configurable from the admin panel." },
+      { title: "Multi-Panel API", description: "One codebase serves the customer website and app, admin panel, call-center panel, delivery-admin panel, and driver app — each with its own guard, routes, and service layer." },
+      { title: "Ready to Scale Out", description: "Prepared the app for several servers behind a load balancer: Cloudflare R2 media storage, trusted proxies behind Cloudflare, Redis, and a failover cache store with bounded TTLs and single-flight rebuilds." },
+    ],
+    challenges: [
+      {
+        title: "Payments Without a Callback",
+        solution: "Webhooks and redirects can be lost. Added a scheduled reconciliation command that checks pending payments against the gateway and finalizes them through the same payment finalizer used by webhooks, so an order is never charged but left unpaid.",
+      },
+      {
+        title: "Keeping the ERP and the Store in Sync",
+        solution: "Catalog and quantity syncs run as queued jobs, and orders that fail to reach the ERP are queued for resend and retried by a scheduled resync command instead of being lost.",
+      },
+      {
+        title: "Arabic Search Quality",
+        solution: "Default fuzzy matching turned short Arabic words into noisy results. Switched to Meilisearch's default typo thresholds so short words need an exact match, and boosted products whose names contain every searched word.",
+      },
+      {
+        title: "Slow Product Listings",
+        solution: "Removed N+1 queries when computing offer prices in the product transformer, batched cart quantity updates into one query, and cached brand / category facets.",
+      },
+      {
+        title: "Sending Push Notifications to Every Customer",
+        solution: "Campaigns are dispatched as a job that splits the audience into chunks, each sent by its own queued job — so large sends don't time out and a failed chunk can be retried on its own.",
+      },
+    ],
+    codePrivacy:
+      "Source code is proprietary due to company policy, but architecture and implementation details are available for discussion.",
+  },
+  {
     slug: "ajjile",
     title: "Ajjile",
     company: "Apps Square",
@@ -49,6 +161,13 @@ export const projects: ProjectDetail[] = [
     category: "backend",
     status: "Production",
     image: "/projects/ajjile/logo.png",
+    links: [
+      {
+        type: "play-store",
+        label: "Google Play",
+        url: "https://play.google.com/store/apps/details?id=com.appsquare.ajjel&hl=en",
+      },
+    ],
     gallery: [
       { src: "/projects/ajjile/1.png", caption: "Home" },
       { src: "/projects/ajjile/2.png", caption: "products list" },
@@ -213,6 +332,13 @@ export const projects: ProjectDetail[] = [
     category: "backend",
     status: "Production",
     image: "/projects/lifecare25/logo.png",
+    links: [
+      {
+        type: "website",
+        label: "Website",
+        url: "https://lifecare.appssquare.com/?lang=en",
+      },
+    ],
     gallery: [
       { src: "/projects/lifecare25/1.png", caption: "Service Image" },
       { src: "/projects/lifecare25/2.png", caption: "Service Listing" },

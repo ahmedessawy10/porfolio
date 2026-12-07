@@ -3,16 +3,20 @@
 import { useState, useRef } from "react";
 import Image from "next/image";
 import { motion, useInView } from "framer-motion";
-import { ImageIcon } from "lucide-react";
+import { ImageIcon, Globe, Smartphone } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { projects as allProjects } from "@/lib/projects-data";
+import { projects as allProjects, type ProjectLink } from "@/lib/projects-data";
 
 type ProjectCategory = "all" | "full-stack" | "backend";
 
 const techColors: Record<string, string> = {
   Laravel: "bg-red-500/15 text-red-400 border-red-500/20",
   "Laravel 12.x": "bg-red-500/15 text-red-400 border-red-500/20",
+  "Laravel 13": "bg-red-500/15 text-red-400 border-red-500/20",
+  "PHP 8.4": "bg-indigo-500/15 text-indigo-400 border-indigo-500/20",
+  Meilisearch: "bg-fuchsia-500/15 text-fuchsia-400 border-fuchsia-500/20",
+  "Eloquent ORM": "bg-rose-500/15 text-rose-400 border-rose-500/20",
   PHP: "bg-indigo-500/15 text-indigo-400 border-indigo-500/20",
   "PHP 8.2": "bg-indigo-500/15 text-indigo-400 border-indigo-500/20",
   MySQL: "bg-blue-500/15 text-blue-400 border-blue-500/20",
@@ -53,8 +57,15 @@ const cardProjects = allProjects.map((p) => ({
   category: p.category,
   summary: p.summary,
   image: p.image,
+  links: p.links ?? [],
   tech: p.techGroups.flatMap((g) => g.items).slice(0, 6),
 }));
+
+const linkIcons: Record<ProjectLink["type"], typeof Globe> = {
+  website: Globe,
+  "play-store": Smartphone,
+  "app-store": Smartphone,
+};
 
 function TechTag({ tech }: { tech: string }) {
   return (
@@ -137,6 +148,28 @@ function ProjectCard({
             <TechTag key={t} tech={t} />
           ))}
         </div>
+
+        {/* Live links */}
+        {project.links.length > 0 && (
+          <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t border-border">
+            {project.links.map((link) => {
+              const Icon = linkIcons[link.type];
+              return (
+                <a
+                  key={link.url}
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/20 hover:bg-primary hover:text-primary-foreground transition-colors duration-200"
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {link.label}
+                </a>
+              );
+            })}
+          </div>
+        )}
       </div>
     </motion.div>
   );

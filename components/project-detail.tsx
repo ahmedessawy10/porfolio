@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, Building2, Calendar, Lock, ChevronDown, ChevronUp } from "lucide-react";
+import { ArrowLeft, Building2, Calendar, Lock, ChevronDown, ChevronUp, Globe, Smartphone, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import type { ProjectDetail } from "@/lib/projects-data";
+import type { ProjectDetail, ProjectLink } from "@/lib/projects-data";
 import { ProjectGallery } from "@/components/project-gallery";
 
 const categoryColors: Record<string, string> = {
@@ -18,6 +18,12 @@ const statusColors: Record<string, string> = {
   Production: "bg-green-500/15 text-green-400 border-green-500/20",
   "In Progress": "bg-amber-500/15 text-amber-400 border-amber-500/20",
   Completed: "bg-blue-500/15 text-blue-400 border-blue-500/20",
+};
+
+const linkIcons: Record<ProjectLink["type"], typeof Globe> = {
+  website: Globe,
+  "play-store": Smartphone,
+  "app-store": Smartphone,
 };
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
@@ -144,6 +150,27 @@ export function ProjectDetailClient({ project }: { project: ProjectDetail }) {
               {project.role}
             </span>
           </div>
+
+          {project.links && project.links.length > 0 && (
+            <div className="flex flex-wrap gap-3 mt-6">
+              {project.links.map((link) => {
+                const Icon = linkIcons[link.type];
+                return (
+                  <a
+                    key={link.url}
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium bg-primary/10 text-primary border border-primary/30 hover:bg-primary hover:text-primary-foreground hover:shadow-[0_0_20px_rgba(0,212,255,0.3)] transition-all duration-200"
+                  >
+                    <Icon className="h-4 w-4" />
+                    {link.label}
+                    <ExternalLink className="h-3.5 w-3.5 opacity-70" />
+                  </a>
+                );
+              })}
+            </div>
+          )}
         </motion.div>
 
         {/* About */}
